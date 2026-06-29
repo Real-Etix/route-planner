@@ -2,6 +2,15 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import App from './App.jsx';
 
+// Pin the config so these tests don't depend on whatever is in the local
+// .env — in particular, assert the "no key" state with an empty key.
+vi.mock('./config.js', () => ({
+  GOOGLE_MAPS_API_KEY: '',
+  API_BASE_URL: 'https://example.test',
+  POLL_INTERVAL_MS: 1000,
+  MAX_POLL_ATTEMPTS: 20,
+}));
+
 // Stub the maps library so the app tree renders in jsdom without trying to
 // load Google Maps over the network.
 vi.mock('@vis.gl/react-google-maps', () => ({

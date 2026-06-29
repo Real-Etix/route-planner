@@ -14,7 +14,8 @@ still being calculated and stops as soon as it either succeeds or fails.
 - Submit to the routing API, **poll with retry** while the status is
   `in progress`, and surface a clear message on failure.
 - Map with a **numbered marker per waypoint** (1, 2, 3 …) in order, plus a
-  **route polyline** connecting them.
+  **driving route** drawn through the waypoints with the Directions API (it
+  falls back to a straight polyline if a road route can't be calculated).
 - Route **distance, time and stop count** summary.
 - **Responsive** layout (side panel on desktop, stacked on mobile).
 - Unit tests for the API/polling logic, the request hook, the formatters and
@@ -30,8 +31,8 @@ React Testing Library.
 ### Prerequisites
 
 - Node.js 18+ and npm.
-- A Google Maps API key with **Maps JavaScript API** and **Places API**
-  enabled. Create one in the
+- A Google Maps API key with **Maps JavaScript API**, **Places API** and
+  **Directions API** enabled. Create one in the
   [Google Cloud Console](https://console.cloud.google.com/google/maps-apis).
 
 ### Setup
@@ -102,11 +103,13 @@ Polling cadence and the retry ceiling live in [`src/config.js`](src/config.js)
 ```
 src/
   api/routeService.js     POST + polling/retry, single RouteError type
-  hooks/useRouteRequest.js idle → loading → success | error state machine
+  hooks/
+    useRouteRequest.js      idle → loading → success | error state machine
+    useDrivingRoute.js      Directions API road route through the waypoints
   components/
     AddressForm.jsx          pickup/drop-off form + validation
     AddressAutocompleteInput.jsx  input with Places autocomplete (progressive)
-    RouteMap.jsx             map, numbered markers, route polyline, fit-bounds
+    RouteMap.jsx             map, numbered markers, driving route, fit-bounds
     RouteSummary.jsx         distance / time / stops
     StatusMessage.jsx        loading and error banners
   utils/

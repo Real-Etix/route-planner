@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { Map, Marker, useMap } from '@vis.gl/react-google-maps';
+import { useDrivingRoute } from '../hooks/useDrivingRoute.js';
 
 // Hong Kong, used as the initial view before a route is calculated.
 const DEFAULT_CENTER = { lat: 22.3193, lng: 114.1694 };
 const DEFAULT_ZOOM = 11;
 
-// Draws the route as a polyline through the waypoints. The library has no
-// Polyline component, so we manage one google.maps.Polyline imperatively and
-// keep it in sync with the path.
+// Draws the route as a polyline. The library has no Polyline component, so we
+// manage one google.maps.Polyline imperatively and keep it in sync with the
+// given points (either the road-following path or the raw waypoints).
 function RoutePolyline({ path }) {
   const map = useMap();
 
@@ -51,7 +52,14 @@ function FitToRoute({ path }) {
 
 // Renders the interactive map with a numbered marker at each waypoint and the
 // connecting route line. `path` is an ordered list of { lat, lng }.
+//
+// When the Directions API can produce a road-following route through the
+// waypoints we draw that; otherwise we fall back to straight segments so the
+// route is always visualised.
 export default function RouteMap({ path }) {
+  const roadPath = useDrivingRoute(path);
+  const linePath = roadPath ?? path;
+
   return (
     <Map
       defaultCenter={DEFAULT_CENTER}
@@ -78,8 +86,8 @@ export default function RouteMap({ path }) {
           }
         />
       ))}
-      <RoutePolyline path={path} />
-      <FitToRoute path={path} />
+      <RoutePolyline path={linePath} />
+      <FitToRoute path={linePath} />
     </Map>
   );
 }
