@@ -33,8 +33,14 @@ export function useDrivingRoute(waypoints) {
       .then((result) => {
         if (!cancelled) setRoadPath(result.routes[0].overview_path);
       })
-      .catch(() => {
-        if (!cancelled) setRoadPath(null);
+      .catch((error) => {
+        // Directions can fail because the points aren't reachable by road, or
+        // because the key isn't authorised for the Directions API, or quota.
+        // Log the reason and fall back to drawing the straight waypoints.
+        if (!cancelled) {
+          console.warn('Directions request failed; drawing straight line instead:', error);
+          setRoadPath(null);
+        }
       });
 
     return () => {
